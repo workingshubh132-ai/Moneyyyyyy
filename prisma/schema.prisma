@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Stage {
+  discover
+  qualify
+  build
+  review
+  outreach
+  launch
+}
+
+enum LeadStatus {
+  new
+  contacted
+  replied
+  converted
+  dead
+}
+
+enum Channel {
+  whatsapp
+  sms
+  instagram
+}
+
+enum MessageDirection {
+  outbound
+  inbound
+}
+
+enum DeliveryStatus {
+  queued
+  sent
+  delivered
+  failed
+  read
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  businessName    String
+  slug            String     @unique
+  category        String
+  phone           String?
+  whatsappNumber  String?
+  instagramHandle String?
+  address         String?
+  googlePlaceId   String?    @unique
+  hasWebsite      Boolean    @default(false)
+  websiteUri      String?
+  photoUrls       Json?
+  demoCopy        Json?
+  demoSiteUrl     String?
+  stage           Stage      @default(discover)
+  outreachChannel Channel?
+  outreachSentAt  DateTime?
+  followupCount   Int        @default(0)
+  lastContactedAt DateTime?
+  status          LeadStatus @default(new)
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  messages        Message[]
+
+  @@index([stage])
+  @@index([status])
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  leadId         String
+  lead           Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  channel        Channel
+  direction      MessageDirection
+  subject        String?
+  body           String
+  sentAt         DateTime         @default(now())
+  deliveryStatus DeliveryStatus   @default(sent)
+
+  @@index([leadId])
+}
