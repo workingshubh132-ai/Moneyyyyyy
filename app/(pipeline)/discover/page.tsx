@@ -2,6 +2,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { DiscoverSearchForm } from "@/components/discover/DiscoverSearchForm";
 import { isPlacesConfigured } from "@/lib/env";
 
+export const dynamic = "force-dynamic";
+
 export default function DiscoverPage() {
   const configured = isPlacesConfigured();
 

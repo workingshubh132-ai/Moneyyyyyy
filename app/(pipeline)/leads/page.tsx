@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { TopBar } from "@/components/layout/TopBar";
 import { LeadListItem } from "@/components/dashboard/LeadListItem";
 
+export const dynamic = "force-dynamic";
+
 export default async function LeadsPage() {
   const leads = await prisma.lead.findMany({ orderBy: { updatedAt: "desc" } });
 
