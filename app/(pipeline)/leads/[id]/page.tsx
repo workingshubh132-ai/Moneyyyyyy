@@ -44,7 +44,9 @@ export default async function LeadDetailPage({ params, searchParams }: Props) {
 
         {viewedStage === Stage.discover && <DiscoverPanel lead={lead} />}
         {viewedStage === Stage.qualify && <QualifyPanel lead={lead} />}
-        {viewedStage === Stage.build && <BuildPanel lead={lead} />}
+        {viewedStage === Stage.build && (
+          <BuildPanel lead={lead} canGenerate={viewedStage === lead.stage} />
+        )}
         {viewedStage === Stage.review && <ReviewPanel lead={lead} />}
         {viewedStage === Stage.outreach && (
           <OutreachPanel lead={lead} messages={lead.messages} canCompose={viewedStage === lead.stage} />

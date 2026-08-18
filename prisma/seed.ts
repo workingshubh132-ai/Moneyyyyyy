@@ -5,8 +5,9 @@ import {
   Channel,
   MessageDirection,
   DeliveryStatus,
-} from "../app/generated/prisma/client";
+} from "../app/generated/prisma/enums";
 import { prisma } from "../lib/prisma";
+import { buildDemoSite } from "../lib/demoGenerator";
 
 function daysAgo(n: number): Date {
   return new Date(Date.now() - n * 24 * 60 * 60 * 1000);
@@ -32,15 +33,8 @@ type SeedLead = {
   googlePlaceId: string;
   hasWebsite: boolean;
   websiteUri?: string;
-  photoUrls?: string[];
-  demoCopy?: {
-    headline: string;
-    tagline: string;
-    about: string;
-    services: string[];
-    cta: string;
-  };
-  demoSiteUrl?: string;
+  /** When true, demoCopy/photoUrls/demoSiteUrl are computed via the real generator. */
+  generateDemo?: boolean;
   stage: (typeof Stage)[keyof typeof Stage];
   outreachChannel?: (typeof Channel)[keyof typeof Channel];
   outreachSentAt?: Date;
@@ -61,16 +55,7 @@ const leads: SeedLead[] = [
     address: "412 Congress Ave, Austin, TX",
     googlePlaceId: "seed-smile-studio-dental",
     hasWebsite: false,
-    photoUrls: ["/demo-placeholders/dental-1.jpg", "/demo-placeholders/dental-2.jpg"],
-    demoCopy: {
-      headline: "Smile Studio Dental Clinic",
-      tagline: "Modern, gentle dental care in the heart of Austin.",
-      about:
-        "Smile Studio Dental Clinic has been serving Austin families with friendly, judgment-free dental care.",
-      services: ["Checkups & Cleanings", "Cosmetic Dentistry", "Emergency Care", "Invisalign"],
-      cta: "Book Your Visit",
-    },
-    demoSiteUrl: "/demo/smile-studio-dental-clinic",
+    generateDemo: true,
     stage: Stage.outreach,
     outreachChannel: Channel.whatsapp,
     outreachSentAt: daysAgo(6),
@@ -153,16 +138,7 @@ const leads: SeedLead[] = [
     address: "3300 Bee Cave Rd, Austin, TX",
     googlePlaceId: "seed-ironclad-fitness",
     hasWebsite: false,
-    photoUrls: ["/demo-placeholders/gym-1.jpg", "/demo-placeholders/gym-2.jpg"],
-    demoCopy: {
-      headline: "Ironclad Fitness Gym",
-      tagline: "Train harder. Recover smarter. Right in your neighborhood.",
-      about:
-        "Ironclad Fitness Gym is Austin's home for strength training, group classes, and personal coaching.",
-      services: ["Personal Training", "Group Classes", "Open Gym Access", "Nutrition Coaching"],
-      cta: "Claim Your Free Trial",
-    },
-    demoSiteUrl: "/demo/ironclad-fitness-gym",
+    generateDemo: true,
     stage: Stage.launch,
     outreachChannel: Channel.sms,
     outreachSentAt: daysAgo(14),
@@ -198,11 +174,22 @@ const leads: SeedLead[] = [
 ];
 
 async function main() {
-  for (const { messages, ...fields } of leads) {
+  for (const { messages, generateDemo, ...fields } of leads) {
+    const demoFields = generateDemo
+      ? await buildDemoSite({
+          businessName: fields.businessName,
+          category: fields.category,
+          address: fields.address ?? null,
+          slug: fields.slug,
+        })
+      : {};
+
+    const data = { ...fields, ...demoFields };
+
     const lead = await prisma.lead.upsert({
       where: { slug: fields.slug },
-      update: fields,
-      create: fields,
+      update: data,
+      create: data,
     });
 
     await prisma.message.deleteMany({ where: { leadId: lead.id } });
