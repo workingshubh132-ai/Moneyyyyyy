@@ -41,6 +41,9 @@ yarn-error.log*
 /prisma/dev.db
 /prisma/dev.db-journal
 
+# local dev-only scripts (not part of the app)
+/.dev-screenshot.mjs
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
