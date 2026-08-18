@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Stage } from "@/app/generated/prisma/client";
+import { Stage } from "@/app/generated/prisma/enums";
 import { getNextStage, STAGE_CONFIG } from "@/lib/stages";
 
 export function AdvanceButton({ leadId, currentStage }: { leadId: string; currentStage: Stage }) {

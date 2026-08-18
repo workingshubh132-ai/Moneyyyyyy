@@ -1,4 +1,4 @@
-import { Stage } from "@/app/generated/prisma/client";
+import type { Stage } from "@/app/generated/prisma/enums";
 import { STAGE_CONFIG } from "@/lib/stages";
 
 export function StageTitle({ stage }: { stage: Stage }) {

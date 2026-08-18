@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LeadStatus } from "@/app/generated/prisma/client";
+import { LeadStatus } from "@/app/generated/prisma/enums";
 
 export function MarkDeadButton({ leadId, status }: { leadId: string; status: LeadStatus }) {
   const router = useRouter();

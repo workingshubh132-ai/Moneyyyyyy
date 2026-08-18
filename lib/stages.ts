@@ -1,4 +1,4 @@
-import { Stage } from "@/app/generated/prisma/client";
+import { Stage } from "@/app/generated/prisma/enums";
 
 export const STAGE_ORDER: Stage[] = [
   Stage.discover,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Stage } from "@/app/generated/prisma/client";
+import type { Stage } from "@/app/generated/prisma/enums";
 import { STAGE_CONFIG, STAGE_ORDER, getStageStatus } from "@/lib/stages";
 
 type StageTrackerProps = {

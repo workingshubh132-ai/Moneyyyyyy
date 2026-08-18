@@ -1,4 +1,4 @@
-import { MessageDirection } from "@/app/generated/prisma/client";
+import { MessageDirection } from "@/app/generated/prisma/enums";
 import type { Message } from "@/app/generated/prisma/client";
 
 function formatTimestamp(date: Date): string {

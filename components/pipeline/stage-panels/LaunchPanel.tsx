@@ -1,4 +1,4 @@
-import { LeadStatus } from "@/app/generated/prisma/client";
+import { LeadStatus } from "@/app/generated/prisma/enums";
 import type { Lead } from "@/app/generated/prisma/client";
 import { Badge, InfoRow, Panel, SectionLabel } from "@/components/pipeline/ui";
 
