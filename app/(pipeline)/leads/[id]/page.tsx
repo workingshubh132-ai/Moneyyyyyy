@@ -12,6 +12,8 @@ import { BuildPanel } from "@/components/pipeline/stage-panels/BuildPanel";
 import { ReviewPanel } from "@/components/pipeline/stage-panels/ReviewPanel";
 import { OutreachPanel } from "@/components/pipeline/stage-panels/OutreachPanel";
 import { LaunchPanel } from "@/components/pipeline/stage-panels/LaunchPanel";
+import { AdvanceButton } from "@/components/pipeline/AdvanceButton";
+import { MarkDeadButton } from "@/components/pipeline/MarkDeadButton";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -46,6 +48,13 @@ export default async function LeadDetailPage({ params, searchParams }: Props) {
         {viewedStage === Stage.review && <ReviewPanel lead={lead} />}
         {viewedStage === Stage.outreach && <OutreachPanel messages={lead.messages} />}
         {viewedStage === Stage.launch && <LaunchPanel lead={lead} />}
+
+        {viewedStage === lead.stage && (
+          <div className="mx-4 mt-2 flex flex-col gap-3">
+            <AdvanceButton leadId={lead.id} currentStage={lead.stage} />
+            <MarkDeadButton leadId={lead.id} status={lead.status} />
+          </div>
+        )}
       </div>
     </>
   );
