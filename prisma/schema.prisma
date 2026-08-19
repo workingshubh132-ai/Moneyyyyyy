@@ -52,7 +52,7 @@ model Lead {
   whatsappNumber  String?
   instagramHandle String?
   address         String?
-  googlePlaceId   String?    @unique
+  externalId      String?    @unique
   hasWebsite      Boolean    @default(false)
   websiteUri      String?
   photoUrls       Json?

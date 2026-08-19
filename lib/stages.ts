@@ -21,7 +21,7 @@ export const STAGE_CONFIG: Record<Stage, StageInfo> = {
     order: 0,
     label: "Discover",
     title: "Phase 1 — Discover",
-    subcopy: "Sourced from a Google Places search — no manual entry needed.",
+    subcopy: "Sourced from an OpenStreetMap search — no manual entry needed.",
   },
   [Stage.qualify]: {
     order: 1,

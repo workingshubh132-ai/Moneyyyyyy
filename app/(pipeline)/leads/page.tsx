@@ -28,7 +28,7 @@ export default async function LeadsPage() {
         <div className="flex flex-col gap-2 px-4">
           {leads.length === 0 ? (
             <p className="py-12 text-center text-sm text-zinc-400 dark:text-zinc-500">
-              No leads yet — search Google Places to find your first one.
+              No leads yet — search OpenStreetMap to find your first one.
             </p>
           ) : (
             leads.map((lead) => <LeadListItem key={lead.id} lead={lead} />)

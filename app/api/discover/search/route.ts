@@ -1,30 +1,38 @@
 import { NextResponse } from "next/server";
 import { Stage } from "@/app/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
-import { isPlacesConfigured } from "@/lib/env";
-import { searchPlaces, PlacesNotConfiguredError } from "@/lib/places";
+import { OSM_CATEGORIES, type OsmCategoryKey } from "@/lib/osmCategories";
+import { searchOsmBusinesses, GeocodeNotFoundError, OsmSearchError } from "@/lib/osm";
 import { ensureUniqueSlug } from "@/lib/slug";
 
-export async function POST(request: Request) {
-  if (!isPlacesConfigured()) {
-    return NextResponse.json(
-      { error: "not_configured", message: "GOOGLE_PLACES_API_KEY is not configured." },
-      { status: 400 },
-    );
-  }
+function isOsmCategoryKey(value: unknown): value is OsmCategoryKey {
+  return typeof value === "string" && value in OSM_CATEGORIES;
+}
 
-  const payload = (await request.json()) as { query?: string };
-  const query = payload.query?.trim();
-  if (!query) {
-    return NextResponse.json({ error: "query_required" }, { status: 400 });
+export async function POST(request: Request) {
+  const payload = (await request.json()) as { category?: string; location?: string };
+  const category = payload.category;
+  const location = payload.location?.trim();
+
+  if (!category) {
+    return NextResponse.json({ error: "category_required" }, { status: 400 });
+  }
+  if (!isOsmCategoryKey(category)) {
+    return NextResponse.json({ error: "invalid_category" }, { status: 400 });
+  }
+  if (!location) {
+    return NextResponse.json({ error: "location_required" }, { status: 400 });
   }
 
   let results;
   try {
-    results = await searchPlaces(query);
+    results = await searchOsmBusinesses(category, location);
   } catch (err) {
-    if (err instanceof PlacesNotConfiguredError) {
-      return NextResponse.json({ error: "not_configured", message: err.message }, { status: 400 });
+    if (err instanceof GeocodeNotFoundError) {
+      return NextResponse.json({ error: "geocode_not_found", message: err.message }, { status: 422 });
+    }
+    if (err instanceof OsmSearchError) {
+      return NextResponse.json({ error: "search_failed", message: err.message }, { status: 502 });
     }
     return NextResponse.json(
       { error: "search_failed", message: err instanceof Error ? err.message : "Search failed." },
@@ -32,14 +40,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const placeIds = results.map((r) => r.placeId);
+  const externalIds = results.map((r) => r.externalId);
   const existing = await prisma.lead.findMany({
-    where: { googlePlaceId: { in: placeIds } },
-    select: { googlePlaceId: true },
+    where: { externalId: { in: externalIds } },
+    select: { externalId: true },
   });
-  const existingIds = new Set(existing.map((l) => l.googlePlaceId));
+  const existingIds = new Set(existing.map((l) => l.externalId));
 
-  const toCreate = results.filter((r) => !existingIds.has(r.placeId));
+  const toCreate = results.filter((r) => !existingIds.has(r.externalId));
 
   const created = [];
   for (const result of toCreate) {
@@ -55,7 +63,7 @@ export async function POST(request: Request) {
         category: result.category,
         phone: result.phone,
         address: result.address,
-        googlePlaceId: result.placeId,
+        externalId: result.externalId,
         hasWebsite: result.hasWebsite,
         websiteUri: result.websiteUri,
         stage: Stage.discover,

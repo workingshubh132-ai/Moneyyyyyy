@@ -30,7 +30,7 @@ type SeedLead = {
   whatsappNumber?: string;
   instagramHandle?: string;
   address?: string;
-  googlePlaceId: string;
+  externalId: string;
   hasWebsite: boolean;
   websiteUri?: string;
   /** When true, demoCopy/photoUrls/demoSiteUrl are computed via the real generator. */
@@ -53,7 +53,7 @@ const leads: SeedLead[] = [
     phone: "+15125550142",
     whatsappNumber: "+15125550142",
     address: "412 Congress Ave, Austin, TX",
-    googlePlaceId: "seed-smile-studio-dental",
+    externalId: "seed:smile-studio-dental",
     hasWebsite: false,
     generateDemo: true,
     stage: Stage.outreach,
@@ -79,7 +79,7 @@ const leads: SeedLead[] = [
     category: "Nail Salon",
     phone: "+15125550187",
     address: "88 E 6th St, Austin, TX",
-    googlePlaceId: "seed-phams-nail-bar",
+    externalId: "seed:phams-nail-bar",
     hasWebsite: false,
     stage: Stage.discover,
     followupCount: 0,
@@ -92,7 +92,7 @@ const leads: SeedLead[] = [
     category: "Auto Repair Shop",
     phone: "+15125550119",
     address: "2200 S Lamar Blvd, Austin, TX",
-    googlePlaceId: "seed-rustys-auto-repair",
+    externalId: "seed:rustys-auto-repair",
     hasWebsite: false,
     stage: Stage.qualify,
     followupCount: 0,
@@ -105,7 +105,7 @@ const leads: SeedLead[] = [
     category: "Plumbing",
     phone: "+15125550164",
     address: "900 E 7th St, Austin, TX",
-    googlePlaceId: "seed-coastal-plumbing-co",
+    externalId: "seed:coastal-plumbing-co",
     hasWebsite: true,
     websiteUri: "https://coastalplumbingco-example.com",
     stage: Stage.qualify,
@@ -121,7 +121,7 @@ const leads: SeedLead[] = [
     phone: "+15125550173",
     instagramHandle: "@blueridgeyoga",
     address: "1500 Barton Springs Rd, Austin, TX",
-    googlePlaceId: "seed-blue-ridge-yoga",
+    externalId: "seed:blue-ridge-yoga",
     hasWebsite: false,
     stage: Stage.build,
     followupCount: 0,
@@ -136,7 +136,7 @@ const leads: SeedLead[] = [
     whatsappNumber: "+15125550198",
     instagramHandle: "@ironcladfitness",
     address: "3300 Bee Cave Rd, Austin, TX",
-    googlePlaceId: "seed-ironclad-fitness",
+    externalId: "seed:ironclad-fitness",
     hasWebsite: false,
     generateDemo: true,
     stage: Stage.launch,

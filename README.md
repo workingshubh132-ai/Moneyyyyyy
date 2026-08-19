@@ -3,7 +3,7 @@
 A pipeline dashboard for turning local businesses with no (or weak) website into
 live clients. Each lead moves through 6 stages:
 
-1. **Discover** — sourced from a Google Places search
+1. **Discover** — sourced from an OpenStreetMap search (free, no API key)
 2. **Qualify** — prioritize leads with no existing website
 3. **Build** — auto-generate a free demo site for the business
 4. **Review** — internal QA pass on the demo before it goes out
@@ -39,7 +39,6 @@ See `.env.example` for the full list with descriptions. Summary:
 | Variable | Required for | Notes |
 |---|---|---|
 | `DATABASE_URL` | Everything | Defaults to a local SQLite file, `./prisma/dev.db` |
-| `GOOGLE_PLACES_API_KEY` | Discover stage search | Without it, `/discover` shows a "not configured" hint instead of a broken form — the rest of the app works fine on seed data alone |
 | `CRON_SECRET` | Follow-up sweep endpoint | Bearer token checked on `/api/cron/follow-up` |
 | `SENDER_NAME` | Outreach message templates | Defaults to `"Alex"` |
 | `NEXT_PUBLIC_SITE_URL` | Outreach message templates | Turns each demo's relative `/demo/[slug]` link into an absolute URL in outbound messages; leave unset in local dev |
@@ -54,10 +53,14 @@ See `.env.example` for the full list with descriptions. Summary:
 - **Advance**: the button at the bottom of a lead's *current* stage moves it
   forward one stage. Build → Review is blocked until a demo has been
   generated; Outreach → Launch also marks the lead `converted`.
-- **Discover** (`/discover`): free-text search against Google Places
-  (e.g. "dental clinics in Austin, TX"), requires `GOOGLE_PLACES_API_KEY`.
-  Found businesses are de-duplicated by Google's place ID and created as new
-  leads at the Discover stage.
+- **Discover** (`/discover`): pick a category and type a location (e.g.
+  "Austin, TX") — geocoded via Nominatim, then searched via the Overpass API
+  against OpenStreetMap data. Completely free, no API key, no signup. Data
+  completeness (especially phone/website) is spottier than a paid provider
+  would give you — that's the tradeoff of going free, not a bug. Some
+  categories (Yoga Studio, Nail Salon) have weak OSM tag coverage and may
+  return few or no results in some areas. Found businesses are de-duplicated
+  by OSM element ID and created as new leads at the Discover stage.
 - **Build**: "Generate Demo" fills a category-matched template (services,
   tagline, placeholder photos) with the lead's info. It's template-based for
   now — `lib/demoGenerator.ts::generateCopy()` is the seam a future LLM
@@ -100,5 +103,5 @@ comments at each seam for where these would plug in):
 - LLM-drafted demo copy — `generateCopy()` is template-based, structured so an
   LLM step can replace it later without touching callers
 - Auth / multi-user support — this is a single-user local tool
-- CSV import or manual lead entry — leads only come in via Google Places search
+- CSV import or manual lead entry — leads only come in via OpenStreetMap search
 - Website-quality/mobile scoring — Qualify only tracks a has-website boolean
